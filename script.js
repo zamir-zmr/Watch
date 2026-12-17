@@ -42,12 +42,12 @@ function frame(){
   dial.setAttribute('transform','rotate('+(6*(totalCycles*60+a))+' '+CX+' '+CY+')');
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-a+90)%60)-30)*6;
-    var o=smooth(Math.max(0,1-dist/140));
-    if(dist<14) o=1; // full opacity while passing under the transparent pill
+    var o=smooth(Math.max(0,1-dist/120));
+    // near the pill: fade smoothly to a soft see-through number behind the seconds
+    if(dist<22) o=1;
     var it=items[k].els;
     for(var i=0;i<it.length;i++) it[i].style.opacity=o.toFixed(2);
-    // dim the label while it is behind the live seconds so both stay readable
-    if(dist<8 && it[1]) it[1].style.opacity=0.2;
+    if(dist<22 && it[1]) it[1].style.opacity=(0.22+0.78*smooth((dist-4)/18)).toFixed(2);
   }
   set(secEl,'sec',pad(s));
   if(s!==prevSec){ // cyan hook on 00, 05 ... 55; normal again on the next second
@@ -55,7 +55,7 @@ function frame(){
     var hook=s%5===0;
     secEl.classList.toggle('hook',hook);
     pillEl.classList.toggle('hook',hook);
-    $('ripple').classList.toggle('hook',hook);
+    ['ripple','ripple2','comet'].forEach(function(id){ $(id).classList.toggle('hook',hook); });
   }
   var h=d.getHours();
   set(hmEl,'hm',(h%12||12)+':'+pad(d.getMinutes()));
@@ -65,6 +65,13 @@ function frame(){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// Widen the view if the device font makes the time longer, so AM/PM is never cut
+function fit(){
+  var r=$('time').getBBox(), w=Math.max(394,Math.ceil(r.x+r.width+8-52));
+  $('clock').setAttribute('viewBox','52 45 '+w+' 345');
+}
+setTimeout(fit,100); setInterval(fit,5000);
 
 // Battery: fill width + color follow level; charging detected live
 if(navigator.getBattery){
