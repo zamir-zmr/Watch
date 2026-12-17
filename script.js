@@ -33,33 +33,41 @@ function pad(n){return n<10?'0'+n:''+n}
 
 var totalCycles=0, prevSf=null;
 
-// 00, 05 ... 55: jumps into the box from above (cyan), then jumps back out over the top (amber)
+// 00, 05 ... 55: jumps from its place on the ring into the box, then jumps out and lands back on its place
 function mix(a,b,p){return a+(b-a)*p}
 function clamp(p){return p<0?0:p>1?1:p}
+function ringAt(d){ var r=6*d*Math.PI/180; return {x:CX+R*Math.cos(r), y:CY+R*Math.sin(r)}; }
 function hookNumber(node,k,a){
   var d=((a-k+30)%60+60)%60-30; // seconds since this number reached the marker
-  if(d<=-1.2||d>=1.75){
+  if(d<=-2.2||d>=2.6){
     if(node.hasAttribute('transform')){ node.removeAttribute('transform'); node.style.fill=''; }
-    if(d>=1.75&&d<2.8) node.style.opacity=(node.style.opacity*smooth((d-2.2)/0.6)).toFixed(2); // quietly back on the ring
     return 0;
   }
-  var th=6*d, rad=th*Math.PI/180, rx=CX+R*Math.cos(rad), ry=CY+R*Math.sin(rad);
-  var x=233, y=200, w=1, sx=1.55, sy=1.55, tilt=0, op=1, hide=0, p;
-  if(d<-0.6){ w=smooth((d+1.2)/0.5); y=160; sx=sy=1.45;           // get ready above the box
-    p=clamp((d+0.8)/0.2); sx*=1+0.18*p; sy*=1-0.22*p; }              // crouch before the jump
-  else if(d<0){ p=(d+0.6)/0.6; y=mix(160,200,p)-34*4*p*(1-p);        // jump up and dive in
-    var st=Math.sin(Math.PI*p); sx=mix(1.45,1.55,p)*(1-0.14*st); sy=mix(1.45,1.55,p)*(1+0.2*st);
-    hide=smooth((p-0.55)/0.45); }
-  else if(d<1){ hide=1;
-    if(d<0.4){ p=Math.sin(Math.PI*d/0.4); sx*=1+0.22*p; sy*=1-0.28*p; y+=5*p; }      // landing squash
-    if(d>0.82){ p=(d-0.82)/0.18; sx*=1+0.2*p; sy*=1-0.25*p; y+=5*p; } }              // crouch
-  else{ p=(d-1)/0.75; x=mix(233,182,Math.sin(p*Math.PI/2)); y=mix(200,166,p)-44*4*p*(1-p);              // jump out over the top
-    var up=Math.sin(Math.PI*clamp(p*1.6)); sx*=1-0.14*up; sy*=1+0.2*up;
-    tilt=-28*p; op=1-smooth((p-0.6)/0.4); hide=1-smooth(p/0.5); }
+  var w=1, x=233, y=200, sx=1.55, sy=1.55, tilt, hide=0, p, air;
+  var th=6*d; tilt=th;
+  if(d<-1){ var from=ringAt(-2.2); x=from.x; y=from.y; w=smooth((d+2.2)/0.5); // waits just above the box
+    sx=sy=1.2; tilt=-13;
+    p=clamp((d+1.25)/0.25); sx*=1+0.2*p; sy*=1-0.25*p; y+=3*p; }               // crouch
+  else if(d<0){ p=d+1; var f=ringAt(-2.2); air=Math.sin(Math.PI*p);           // jump up and into the box
+    x=mix(f.x,233,p); y=mix(f.y,200,p)-46*4*p*(1-p);
+    sx=mix(1.2,1.55,p)*(1-0.12*air); sy=mix(1.2,1.55,p)*(1+0.18*air);
+    tilt=mix(-13,0,p); hide=smooth((p-0.6)/0.4); }
+  else if(d<1){ hide=1; tilt=0;
+    if(d<0.4){ p=Math.sin(Math.PI*d/0.4); sx*=1+0.22*p; sy*=1-0.28*p; y+=5*p; }   // landing in the box
+    if(d>0.82){ p=(d-0.82)/0.18; sx*=1+0.2*p; sy*=1-0.25*p; y+=5*p; } }           // crouch
+  else if(d<1.9){ p=(d-1)/0.9; var to=ringAt(d); air=Math.sin(Math.PI*p);     // jump out, land on own place
+    var arc=4*p*(1-p); x=mix(233,to.x,p)-44*arc; y=mix(200,to.y,p)-48*arc;
+    sx=mix(1.55,1,p)*(1-0.12*air); sy=mix(1.55,1,p)*(1+0.18*air);
+    tilt=th*p-18*air; hide=1-smooth(p/0.4); }
+  else{ var at=ringAt(d); x=at.x; y=at.y;                                      // small bounce on landing
+    p=clamp((d-1.9)/0.35); var hit=Math.sin(Math.PI*p); sx=1+0.3*hit; sy=1-0.3*hit;
+    w=1-smooth((d-2.1)/0.5); }
   var col=d<1?[56,189,248]:[251,191,36];
-  node.setAttribute('transform','rotate('+(-th)+' '+CX+' '+CY+') translate('+mix(rx,x,w)+' '+mix(ry,y,w)+') rotate('+(th*(1-w)+tilt)+') scale('+mix(1,sx,w)+' '+mix(1,sy,w)+') translate('+(-(CX+R))+' '+(-CY)+')');
+  var rest=ringAt(d), px=mix(rest.x,x,d<-1?w:1), py=mix(rest.y,y,d<-1?w:1);
+  if(d<-1) tilt=mix(th,tilt,w);
+  node.setAttribute('transform','rotate('+(-th)+' '+CX+' '+CY+') translate('+px+' '+py+') rotate('+tilt+') scale('+(d<-1?mix(1,sx,w):sx)+' '+(d<-1?mix(1,sy,w):sy)+') translate('+(-(CX+R))+' '+(-CY)+')');
   node.style.fill='rgb('+col.map(function(c,i){return Math.round(mix([236,238,242][i],c,w))}).join(',')+')';
-  node.style.opacity=(Math.max(+node.style.opacity,w)*op).toFixed(2);
+  node.style.opacity=Math.max(+node.style.opacity,w).toFixed(2);
   return hide;
 }
 
