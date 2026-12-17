@@ -33,20 +33,35 @@ function pad(n){return n<10?'0'+n:''+n}
 
 var totalCycles=0, prevSf=null;
 
-// 00, 05 ... 55: the number is caught in the box, pops, holds, then is released
+// 00, 05 ... 55: waits above the box, dips in (cyan), then comes out below (amber)
+function mix(a,b,p){return a+(b-a)*p}
 function hookNumber(node,k,a){
   var d=((a-k+30)%60+60)%60-30; // seconds since this number reached the marker
-  var w=d<0?smooth((d+0.35)/0.35):1-smooth((d-0.85)/0.45);
-  if(w<=0){
+  if(d<=-1.8||d>=2.6){
     if(node.hasAttribute('transform')){ node.removeAttribute('transform'); node.style.fill=''; }
     return 0;
   }
-  var pop=d>0&&d<0.45?Math.sin(Math.PI*d/0.45):0;
-  var sc=1+0.55*w+0.25*pop, x=CX+R;
-  node.setAttribute('transform','rotate('+(-6*d*w)+' '+CX+' '+CY+') translate('+x+' '+CY+') scale('+sc+') translate('+(-x)+' '+(-CY)+')');
-  node.style.fill='rgb('+Math.round(236-180*w)+','+Math.round(238-49*w)+','+Math.round(242+6*w)+')';
+  var th=6*d, rad=th*Math.PI/180, rx=CX+R*Math.cos(rad), ry=CY+R*Math.sin(rad);
+  var x=233, y, w=1, sc=1.45, hide=0;
+  if(d<-1.2){ w=smooth((d+1.8)/0.6); y=156; }                         // lift off the ring
+  else if(d<-0.5){ y=156+2.5*Math.sin((d+1.2)*Math.PI*4/0.7); }         // wait and bob: "I am next"
+  else if(d<0){ var p=(d+0.5)/0.5; y=mix(156,200,p*p); sc=mix(1.45,1.55,p); hide=smooth(p); } // dip in
+  else if(d<1){ y=200; sc=1.55+0.2*Math.sin(Math.PI*Math.min(1,d/0.35)); hide=1; } // inside
+  else if(d<1.45){ var q=smooth((d-1)/0.45); y=mix(200,245,q); sc=mix(1.55,1.35,q); hide=1-q; } // come out
+  else if(d<2){ y=245; sc=1.35; }
+  else{ w=1-smooth((d-2)/0.6); y=245; sc=1.35; }                        // back to the ring
+  var px=mix(rx,x,w), py=mix(ry,y,w), s=mix(1,sc,w), col=d<1?[56,189,248]:[251,191,36];
+  node.setAttribute('transform','rotate('+(-th)+' '+CX+' '+CY+') translate('+px+' '+py+') rotate('+(th*(1-w))+') scale('+s+') translate('+(-(CX+R))+' '+(-CY)+')');
+  node.style.fill='rgb('+col.map(function(c,i){return Math.round(mix([236,238,242][i],c,w))}).join(',')+')';
   node.style.opacity=Math.max(+node.style.opacity,w).toFixed(2);
-  return w;
+  // direction arrows: above the box = going in, below the box = going out
+  if(d<-0.2) arrow('arrIn',w*(d<-0.5?1:(-0.2-d)/0.3),d);
+  if(d>1.15) arrow('arrOut',w*smooth((d-1.15)/0.25),d);
+  return hide;
+}
+function arrow(id,o,d){
+  var n=$(id); n.style.opacity=o.toFixed(2);
+  n.setAttribute('transform','translate(0 '+(((d*2.5)%1+1)%1*4-2).toFixed(1)+')');
 }
 
 function frame(){
@@ -56,7 +71,8 @@ function frame(){
   prevSf=sf;
   var a=sf;
   dial.setAttribute('transform','rotate('+(6*(totalCycles*60+a))+' '+CX+' '+CY+')');
-  var held=0; // how strongly a 5-second number is hooked at the marker
+  var held=0; // how much the 5-second number occupies the box
+  $('arrIn').style.opacity=0; $('arrOut').style.opacity=0;
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-a+90)%60)-30)*6;
     var o=smooth(Math.max(0,1-dist/120));
@@ -68,7 +84,8 @@ function frame(){
     if(it[1]) held=Math.max(held,hookNumber(it[1],k,a));
   }
   set(secEl,'sec',pad(s));
-  secEl.style.opacity=Math.max(0,1-held*1.6).toFixed(2); // make room for the hooked number
+  secEl.style.opacity=Math.max(0,1-held*1.6).toFixed(2); // the old second makes way
+  secEl.setAttribute('transform','translate(0 '+(s%5===4?held*14:0).toFixed(1)+')');
   var h=d.getHours();
   set(hmEl,'hm',(h%12||12)+':'+pad(d.getMinutes()));
   set(ampmEl,'ap',h<12?'AM':'PM');
