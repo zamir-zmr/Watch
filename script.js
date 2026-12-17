@@ -55,19 +55,18 @@ function hookNumber(node,k,a){
   else if(d<1){ hide=1; tilt=0;
     if(d<0.4){ p=Math.sin(Math.PI*d/0.4); sx*=1+0.22*p; sy*=1-0.28*p; y+=5*p; }   // landing in the box
     if(d>0.82){ p=(d-0.82)/0.18; sx*=1+0.2*p; sy*=1-0.25*p; y+=5*p; } }           // crouch
-  else if(d<2.6){ p=(d-1)/1.6; var to=ringAt(d);                              // jump out, keep clear of the box, land on own place
-    var q=p<0.45?p/0.45:(p-0.45)/0.55;
-    var P=p<0.45?[[233,200],[233,142],[210,150],[187,176]]:[[187,176],[176,204],[196,240],[to.x,to.y]];
-    var c=[Math.pow(1-q,3),3*q*(1-q)*(1-q),3*q*q*(1-q),q*q*q];
-    x=c[0]*P[0][0]+c[1]*P[1][0]+c[2]*P[2][0]+c[3]*P[3][0];
-    y=c[0]*P[0][1]+c[1]*P[1][1]+c[2]*P[2][1]+c[3]*P[3][1];
-    air=Math.sin(Math.PI*clamp(p/0.45));
-    var size=p<0.45?mix(1.55,1.1,smooth(q)):mix(1.1,1,q);
-    sx=size*(1-0.1*air); sy=size*(1+0.12*air);
-    tilt=th*smooth(p)-16*Math.sin(Math.PI*p); hide=1-smooth((p-0.12)/0.25); }
-  else{ var at=ringAt(d); x=at.x; y=at.y;                                      // small bounce on landing
-    p=clamp((d-2.6)/0.35); var hit=Math.sin(Math.PI*p); sx=1+0.3*hit; sy=1-0.3*hit;
-    w=1-smooth((d-2.8)/0.5); }
+  else if(d<1.35){ p=(d-1)/0.35; var o=1-(1-p)*(1-p);                           // spring straight up
+    x=233; y=mix(200,188,o); air=Math.sin(Math.PI*p);
+    sx=1.55*(1-0.1*air); sy=1.55*(1+0.14*air); tilt=0; }
+  else if(d<2.1){ p=(d-1.35)/0.75; var to=ringAt(d), f2=p*p;                    // dive straight down to own place
+    x=mix(233,to.x,smooth(p)); y=mix(188,to.y+8,f2); air=Math.sin(Math.PI*p);
+    var size=mix(1.55,1,smooth(p)); sx=size*(1-0.12*air); sy=size*(1+0.2*air);
+    tilt=th*smooth(p); hide=1-smooth((y-204)/14); }
+  else{ var at=ringAt(d); p=clamp((d-2.1)/0.5);                                // land, bounce and settle
+    x=at.x; y=at.y+8*(1-smooth(p))-5*Math.sin(Math.PI*clamp((p-0.3)/0.7));
+    var hit=Math.sin(Math.PI*clamp(p/0.5)); sx=1+0.3*hit; sy=1-0.3*hit;
+    w=1-smooth((d-2.7)/0.5); }
+  if(d>=1&&d<1.35) hide=1;
   var col=d<1?[56,189,248]:[251,191,36];
   var rest=ringAt(d), px=mix(rest.x,x,d<-1?w:1), py=mix(rest.y,y,d<-1?w:1);
   if(d<-1) tilt=mix(th,tilt,w);
@@ -75,7 +74,7 @@ function hookNumber(node,k,a){
   node.style.fill='rgb('+col.map(function(c,i){return Math.round(mix([236,238,242][i],c,w))}).join(',')+')';
   node.style.opacity=Math.max(+node.style.opacity,w).toFixed(2);
   // the box outline opens where the number passes through, so they never touch
-  if(d>-0.5&&d<1.6&&y>160&&x>195){ var h=$('hole');
+  if(d>-0.5&&d<2.4&&y>160&&y<227&&x>195){ var h=$('hole');
     h.setAttribute('cx',x); h.setAttribute('cy',y); h.setAttribute('rx',11*sx+3); h.setAttribute('ry',7*sy+3); }
   return hide;
 }
