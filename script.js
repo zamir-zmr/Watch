@@ -9,9 +9,9 @@ function el(name,attrs,parent){
   for(var a in attrs) e.setAttribute(a,attrs[a]);
   parent.appendChild(e); return e;
 }
-// Dial: ring on the LEFT of the pill. Upcoming numbers sit below and slide up.
+// Dial: ring on the LEFT of the pill. Upcoming numbers sit above and rotate clockwise down.
 for(var k=0;k<60;k++){
-  var g=el('g',{transform:'rotate('+(6*k)+' '+CX+' '+CY+')'},dial);
+  var g=el('g',{transform:'rotate('+(-6*k)+' '+CX+' '+CY+')'},dial);
   var major=k%5===0, els=[];
   els.push(el('line',{class:'tick',x1:CX+R+16,x2:CX+R+(major?28:22),y1:CY,y2:CY,'stroke-width':major?1.6:1},g));
   if(major){
@@ -33,20 +33,33 @@ function smooth(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
 function set(node,key,val){ if(last[key]!==val){ last[key]=val; node.textContent=val; } }
 function pad(n){return n<10?'0'+n:''+n}
 
+var totalCycles=0, prevB=null, prevSec=null, pillEl=$('pill');
+
 function frame(){
   var d=new Date(), s=d.getSeconds(), sf=s+d.getMilliseconds()/1000;
-  // Dial moves only at every 5th second: smooth bottom->top slide, then holds still
-  var b=Math.floor(sf/5)*5;
-  var a=b-5+5*ease(Math.min(1,(sf-b)/SLIDE));
-  dial.setAttribute('transform','rotate('+(-6*a)+' '+CX+' '+CY+')');
+  // Dial holds still, then slides clockwise and lands exactly on every 5th second
+  var t=(sf+SLIDE)%60, b=Math.floor(t/5)*5;
+  var a=b-5+5*ease(Math.min(1,(t-b)/SLIDE));
+  if(prevB!==null && b<prevB) totalCycles++; // 55 -> 00: keep the angle increasing
+  prevB=b;
+  var deg=6*(totalCycles*60+a);
+  dial.setAttribute('transform','rotate('+deg+' '+CX+' '+CY+')');
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-a+90)%60)-30)*6;
     var o=smooth(Math.max(0,1-dist/140));
-    o*=smooth((dist-4)/8); // number/tick right under the seconds ring fades so nothing overlaps
+    if(dist<14) o=1; // full opacity while passing under the transparent pill
     var it=items[k].els;
     for(var i=0;i<it.length;i++) it[i].style.opacity=o.toFixed(2);
+    // resting exactly under the pill: hide the label so it doesn't mix with the live seconds
+    if(dist<0.5 && it[1]) it[1].style.opacity=0;
   }
   set(secEl,'sec',pad(s));
+  if(s!==prevSec){ // cyan hook on 00, 05 ... 55; normal again on the next second
+    prevSec=s;
+    var hook=s%5===0;
+    secEl.classList.toggle('hook',hook);
+    pillEl.classList.toggle('hook',hook);
+  }
   var h=d.getHours();
   set(hmEl,'hm',(h%12||12)+':'+pad(d.getMinutes()));
   set(ampmEl,'ap',h<12?'AM':'PM');
