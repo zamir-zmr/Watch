@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var NS='http://www.w3.org/2000/svg', CX=150, CY=200, R=115;
+var NS='http://www.w3.org/2000/svg', CX=118, CY=200, R=115;
 var dial=document.getElementById('dial');
 var items=[];
 
@@ -23,7 +23,7 @@ for(var k=0;k<60;k++){
 }
 
 var $=function(i){return document.getElementById(i)};
-var hourEl=$('hour'),minEl=$('min'),ampmEl=$('ampm'),secEl=$('sec'),dateEl=$('date'),dayEl=$('day');
+var hmEl=$('hm'),ampmEl=$('ampm'),secEl=$('sec'),dateEl=$('date'),dayEl=$('day');
 var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 var DAY=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 var last={};
@@ -35,14 +35,13 @@ function frame(){
   dial.setAttribute('transform','rotate('+(6*sf)+' '+CX+' '+CY+')');
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-sf+90)%60)-30)*6;
-    var o=Math.max(0,1-dist/125); o=o*o*(3-2*o);
+    var o=Math.max(0,1-dist/140); o=o*o*(3-2*o);
     var it=items[k].els;
     for(var i=0;i<it.length;i++) it[i].style.opacity=o.toFixed(2);
   }
   set(secEl,'sec',pad(s));
   var h=d.getHours();
-  set(hourEl,'h',String(h%12||12));
-  set(minEl,'m',pad(d.getMinutes()));
+  set(hmEl,'hm',(h%12||12)+':'+pad(d.getMinutes()));
   set(ampmEl,'ap',h<12?'AM':'PM');
   set(dateEl,'d',pad(d.getDate())+' '+MON[d.getMonth()]+' '+d.getFullYear());
   set(dayEl,'wd',DAY[d.getDay()]);
