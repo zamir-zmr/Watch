@@ -5,19 +5,22 @@ html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden;
 main{height:100%;display:flex;align-items:center;justify-content:flex-end;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #clock{width:100%;height:100%;display:block}
-.hour{font-size:68px;font-weight:600;text-anchor:end;fill:var(--fg);letter-spacing:-2px}
-.ampm{font-size:12px;letter-spacing:2px;text-anchor:end;fill:var(--dim)}
+.hour,.min{font-size:62px;font-weight:600;text-anchor:start;letter-spacing:-2px}
+.hour{fill:var(--fg)}
+.min{fill:#9ba1ad}
+.ampm{font-size:12px;letter-spacing:2px;text-anchor:start;fill:var(--dim)}
 .sec{font-size:22px;font-weight:500;text-anchor:middle;dominant-baseline:central;fill:var(--fg)}
 #pill{fill:#14171e;stroke:var(--fg);stroke-width:1.5}
-.date{font-size:11px;letter-spacing:2.5px;font-weight:600;fill:var(--fg);text-anchor:start}
+.date{font-size:11px;letter-spacing:2.5px;font-weight:600;fill:var(--fg);text-anchor:middle}
 .dlabel{font-size:15px;text-anchor:middle;dominant-baseline:central;fill:var(--fg)}
 .tick{stroke:var(--fg);stroke-linecap:round}
 .batt .bo{fill:none;stroke:var(--fg);stroke-width:1.5}
 .batt .bn{fill:var(--fg)}
 .batt text{font-size:11px;font-weight:600;fill:var(--fg);dominant-baseline:central}
+#chgText{font-size:8px;letter-spacing:1.5px;fill:#4ade80}
 #bolt{font-size:11px;text-anchor:middle}
 #batt.charging #bfill{animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.55}}
+@keyframes pulse{50%{opacity:.5}}
 #install{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
   display:flex;align-items:center;gap:10px;background:#1b1f28;border:1px solid #2c3140;border-radius:14px;
   padding:10px 12px;font-size:14px;max-width:92vw;z-index:10}
