@@ -33,35 +33,34 @@ function pad(n){return n<10?'0'+n:''+n}
 
 var totalCycles=0, prevSf=null;
 
-// 00, 05 ... 55: waits above the box, dips in (cyan), then comes out below (amber)
+// 00, 05 ... 55: jumps into the box from above (cyan), then jumps back out over the top (amber)
 function mix(a,b,p){return a+(b-a)*p}
+function clamp(p){return p<0?0:p>1?1:p}
 function hookNumber(node,k,a){
   var d=((a-k+30)%60+60)%60-30; // seconds since this number reached the marker
-  if(d<=-1.8||d>=2.6){
+  if(d<=-1.2||d>=1.75){
     if(node.hasAttribute('transform')){ node.removeAttribute('transform'); node.style.fill=''; }
+    if(d>=1.75&&d<2.8) node.style.opacity=(node.style.opacity*smooth((d-2.2)/0.6)).toFixed(2); // quietly back on the ring
     return 0;
   }
   var th=6*d, rad=th*Math.PI/180, rx=CX+R*Math.cos(rad), ry=CY+R*Math.sin(rad);
-  var x=233, y, w=1, sc=1.45, hide=0;
-  if(d<-1.2){ w=smooth((d+1.8)/0.6); y=156; }                         // lift off the ring
-  else if(d<-0.5){ y=156+2.5*Math.sin((d+1.2)*Math.PI*4/0.7); }         // wait and bob: "I am next"
-  else if(d<0){ var p=(d+0.5)/0.5; y=mix(156,200,p*p); sc=mix(1.45,1.55,p); hide=smooth(p); } // dip in
-  else if(d<1){ y=200; sc=1.55+0.2*Math.sin(Math.PI*Math.min(1,d/0.35)); hide=1; } // inside
-  else if(d<1.45){ var q=smooth((d-1)/0.45); y=mix(200,245,q); sc=mix(1.55,1.35,q); hide=1-q; } // come out
-  else if(d<2){ y=245; sc=1.35; }
-  else{ w=1-smooth((d-2)/0.6); y=245; sc=1.35; }                        // back to the ring
-  var px=mix(rx,x,w), py=mix(ry,y,w), s=mix(1,sc,w), col=d<1?[56,189,248]:[251,191,36];
-  node.setAttribute('transform','rotate('+(-th)+' '+CX+' '+CY+') translate('+px+' '+py+') rotate('+(th*(1-w))+') scale('+s+') translate('+(-(CX+R))+' '+(-CY)+')');
+  var x=233, y=200, w=1, sx=1.55, sy=1.55, tilt=0, op=1, hide=0, p;
+  if(d<-0.6){ w=smooth((d+1.2)/0.5); y=160; sx=sy=1.45;           // get ready above the box
+    p=clamp((d+0.8)/0.2); sx*=1+0.18*p; sy*=1-0.22*p; }              // crouch before the jump
+  else if(d<0){ p=(d+0.6)/0.6; y=mix(160,200,p)-34*4*p*(1-p);        // jump up and dive in
+    var st=Math.sin(Math.PI*p); sx=mix(1.45,1.55,p)*(1-0.14*st); sy=mix(1.45,1.55,p)*(1+0.2*st);
+    hide=smooth((p-0.55)/0.45); }
+  else if(d<1){ hide=1;
+    if(d<0.4){ p=Math.sin(Math.PI*d/0.4); sx*=1+0.22*p; sy*=1-0.28*p; y+=5*p; }      // landing squash
+    if(d>0.82){ p=(d-0.82)/0.18; sx*=1+0.2*p; sy*=1-0.25*p; y+=5*p; } }              // crouch
+  else{ p=(d-1)/0.75; x=mix(233,182,Math.sin(p*Math.PI/2)); y=mix(200,166,p)-44*4*p*(1-p);              // jump out over the top
+    var up=Math.sin(Math.PI*clamp(p*1.6)); sx*=1-0.14*up; sy*=1+0.2*up;
+    tilt=-28*p; op=1-smooth((p-0.6)/0.4); hide=1-smooth(p/0.5); }
+  var col=d<1?[56,189,248]:[251,191,36];
+  node.setAttribute('transform','rotate('+(-th)+' '+CX+' '+CY+') translate('+mix(rx,x,w)+' '+mix(ry,y,w)+') rotate('+(th*(1-w)+tilt)+') scale('+mix(1,sx,w)+' '+mix(1,sy,w)+') translate('+(-(CX+R))+' '+(-CY)+')');
   node.style.fill='rgb('+col.map(function(c,i){return Math.round(mix([236,238,242][i],c,w))}).join(',')+')';
-  node.style.opacity=Math.max(+node.style.opacity,w).toFixed(2);
-  // direction arrows: above the box = going in, below the box = going out
-  if(d<-0.2) arrow('arrIn',w*(d<-0.5?1:(-0.2-d)/0.3),d);
-  if(d>1.15) arrow('arrOut',w*smooth((d-1.15)/0.25),d);
+  node.style.opacity=(Math.max(+node.style.opacity,w)*op).toFixed(2);
   return hide;
-}
-function arrow(id,o,d){
-  var n=$(id); n.style.opacity=o.toFixed(2);
-  n.setAttribute('transform','translate(0 '+(((d*2.5)%1+1)%1*4-2).toFixed(1)+')');
 }
 
 function frame(){
@@ -72,7 +71,6 @@ function frame(){
   var a=sf;
   dial.setAttribute('transform','rotate('+(6*(totalCycles*60+a))+' '+CX+' '+CY+')');
   var held=0; // how much the 5-second number occupies the box
-  $('arrIn').style.opacity=0; $('arrOut').style.opacity=0;
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-a+90)%60)-30)*6;
     var o=smooth(Math.max(0,1-dist/120));
