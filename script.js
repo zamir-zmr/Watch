@@ -9,9 +9,9 @@ function el(name,attrs,parent){
   for(var a in attrs) e.setAttribute(a,attrs[a]);
   parent.appendChild(e); return e;
 }
-// Dial: ring on the LEFT of the pill, pill at ring's right edge. Seconds increase upward.
+// Dial: ring on the LEFT of the pill. Upcoming numbers sit below and slide up.
 for(var k=0;k<60;k++){
-  var g=el('g',{transform:'rotate('+(-6*k)+' '+CX+' '+CY+')'},dial);
+  var g=el('g',{transform:'rotate('+(6*k)+' '+CX+' '+CY+')'},dial);
   var major=k%5===0, els=[];
   els.push(el('line',{class:'tick',x1:CX+R+16,x2:CX+R+(major?28:22),y1:CY,y2:CY,'stroke-width':major?1.6:1},g));
   if(major){
@@ -27,15 +27,22 @@ var hmEl=$('hm'),ampmEl=$('ampm'),secEl=$('sec'),dateEl=$('date'),dayEl=$('day')
 var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 var DAY=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 var last={};
+var SLIDE=0.9; // seconds the slide takes
+function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
+function smooth(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
 function set(node,key,val){ if(last[key]!==val){ last[key]=val; node.textContent=val; } }
 function pad(n){return n<10?'0'+n:''+n}
 
 function frame(){
   var d=new Date(), s=d.getSeconds(), sf=s+d.getMilliseconds()/1000;
-  dial.setAttribute('transform','rotate('+(6*sf)+' '+CX+' '+CY+')');
+  // Dial moves only at every 5th second: smooth bottom->top slide, then holds still
+  var b=Math.floor(sf/5)*5;
+  var a=b-5+5*ease(Math.min(1,(sf-b)/SLIDE));
+  dial.setAttribute('transform','rotate('+(-6*a)+' '+CX+' '+CY+')');
   for(var k=0;k<60;k++){
-    var dist=Math.abs(((k-sf+90)%60)-30)*6;
-    var o=Math.max(0,1-dist/140); o=o*o*(3-2*o);
+    var dist=Math.abs(((k-a+90)%60)-30)*6;
+    var o=smooth(Math.max(0,1-dist/140));
+    o*=smooth((dist-4)/8); // number/tick right under the seconds ring fades so nothing overlaps
     var it=items[k].els;
     for(var i=0;i<it.length;i++) it[i].style.opacity=o.toFixed(2);
   }

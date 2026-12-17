@@ -8,7 +8,7 @@ main{height:100%;display:flex;align-items:center;justify-content:flex-end;
 .time{font-size:48px;font-weight:600;text-anchor:start;fill:var(--fg);letter-spacing:-1px}
 .ampm{font-size:15px;font-weight:600;letter-spacing:1px;fill:var(--dim)}
 .sec{font-size:22px;font-weight:500;text-anchor:middle;dominant-baseline:central;fill:var(--fg)}
-#pill{fill:#14171e;stroke:var(--fg);stroke-width:1.5}
+#pill{fill:none;stroke:var(--fg);stroke-width:1.5}
 .date{font-size:11px;letter-spacing:2.5px;font-weight:600;fill:var(--fg);text-anchor:middle}
 .dlabel{font-size:15px;text-anchor:middle;dominant-baseline:central;fill:var(--fg)}
 .tick{stroke:var(--fg);stroke-linecap:round}
