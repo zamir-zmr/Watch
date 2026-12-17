@@ -51,23 +51,22 @@ function hookNumber(node,k,a){
   else if(d<0){ p=d+1; var f=ringAt(-2.6); air=Math.sin(Math.PI*p);           // jump up and into the box
     x=mix(f.x,233,p); y=mix(f.y,200,p)-46*4*p*(1-p);
     sx=mix(1.2,1.55,p)*(1-0.12*air); sy=mix(1.2,1.55,p)*(1+0.18*air);
-    tilt=mix(-13,0,p); hide=smooth((p-0.6)/0.4); }
-  else if(d<1){ hide=1; tilt=0;
+    tilt=mix(-13,0,p); hide=smooth((p-0.78)/0.16); }
+  else if(d<0.55){ hide=1; tilt=0;
     if(d<0.4){ p=Math.sin(Math.PI*d/0.4); sx*=1+0.22*p; sy*=1-0.28*p; y+=5*p; }   // landing in the box
-    if(d>0.82){ p=(d-0.82)/0.18; sx*=1+0.2*p; sy*=1-0.25*p; y+=5*p; } }           // crouch
-  else if(d<1.35){ p=(d-1)/0.35; var o=1-(1-p)*(1-p);                           // spring straight up
-    x=233; y=mix(200,188,o); air=Math.sin(Math.PI*p);
-    sx=1.55*(1-0.1*air); sy=1.55*(1+0.14*air); tilt=0; }
-  else if(d<2.1){ p=(d-1.35)/0.75; var to=ringAt(d), f2=p*p;                    // dive straight down to own place
-    x=mix(233,to.x,smooth(p)); y=mix(188,to.y+8,f2); air=Math.sin(Math.PI*p);
+    }
+  else if(d<0.7){ p=(d-0.55)/0.15; var o=1-(1-p)*(1-p);                        // spring up
+    y=mix(200,190,o); air=Math.sin(Math.PI*p);
+    sx=1.55*(1-0.1*air); sy=1.55*(1+0.14*air); tilt=0; hide=1; }
+  else if(d<1){ p=(d-0.7)/0.3;                                                  // dive out before the next second
+    x=mix(233,ringAt(2.6).x,smooth(p)); y=mix(190,236,p*p); air=Math.sin(Math.PI*p);
     var size=mix(1.55,1,smooth(p)); sx=size*(1-0.12*air); sy=size*(1+0.2*air);
-    tilt=th*smooth(p); hide=1-smooth((y-204)/14); }
-  else{ var at=ringAt(d); p=clamp((d-2.1)/0.5);                                // land, bounce and settle
-    x=at.x; y=at.y+8*(1-smooth(p))-5*Math.sin(Math.PI*clamp((p-0.3)/0.7));
-    var hit=Math.sin(Math.PI*clamp(p/0.5)); sx=1+0.3*hit; sy=1-0.3*hit;
-    w=1-smooth((d-2.7)/0.5); }
-  if(d>=1&&d<1.35) hide=1;
-  var col=d<1?[56,189,248]:[251,191,36];
+    tilt=6*smooth(p); hide=1-smooth((d-0.92)/0.08); }
+  else{ var at=ringAt(d); p=smooth((d-1.6)/1);                                  // wait below the box, settle on own place
+    x=mix(ringAt(2.6).x,at.x,p); y=mix(236,at.y,p);
+    var hit=Math.sin(Math.PI*clamp((d-1)/0.3)); sx=1+0.3*hit; sy=1-0.3*hit;
+    tilt=mix(6,th,p); w=1-smooth((d-2.7)/0.5); }
+  var col=d<0.55?[56,189,248]:[251,191,36];
   var rest=ringAt(d), px=mix(rest.x,x,d<-1?w:1), py=mix(rest.y,y,d<-1?w:1);
   if(d<-1) tilt=mix(th,tilt,w);
   node.setAttribute('transform','rotate('+(-th)+' '+CX+' '+CY+') translate('+px+' '+py+') rotate('+tilt+') scale('+(d<-1?mix(1,sx,w):sx)+' '+(d<-1?mix(1,sy,w):sy)+') translate('+(-(CX+R))+' '+(-CY)+')');
