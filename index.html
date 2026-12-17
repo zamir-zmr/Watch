@@ -19,7 +19,8 @@
     <g id="dial"></g>
     <text id="date" x="118" y="194" class="date">01 JAN 2026</text>
     <text id="day" x="118" y="212" class="date">THURSDAY</text>
-    <rect id="pill" x="205" y="183" width="56" height="34" rx="17"/>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="180" y="150" width="110" height="100"><rect x="180" y="150" width="110" height="100" fill="#fff"/><ellipse id="hole" rx="0" ry="0" fill="#000"/></mask>
+    <rect id="pill" x="205" y="183" width="56" height="34" rx="17" mask="url(#gap)"/>
     <text id="sec" x="233" y="200" class="sec">00</text>
     <text id="time" x="274" y="217" class="time"><tspan id="hm">12:00</tspan><tspan id="ampm" class="ampm" dx="5">AM</tspan></text>
     <g id="batt" class="batt" style="display:none">

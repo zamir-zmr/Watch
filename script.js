@@ -39,35 +39,44 @@ function clamp(p){return p<0?0:p>1?1:p}
 function ringAt(d){ var r=6*d*Math.PI/180; return {x:CX+R*Math.cos(r), y:CY+R*Math.sin(r)}; }
 function hookNumber(node,k,a){
   var d=((a-k+30)%60+60)%60-30; // seconds since this number reached the marker
-  if(d<=-2.2||d>=2.6){
+  if(d<=-2.6||d>=3.3){
     if(node.hasAttribute('transform')){ node.removeAttribute('transform'); node.style.fill=''; }
     return 0;
   }
   var w=1, x=233, y=200, sx=1.55, sy=1.55, tilt, hide=0, p, air;
   var th=6*d; tilt=th;
-  if(d<-1){ var from=ringAt(-2.2); x=from.x; y=from.y; w=smooth((d+2.2)/0.5); // waits just above the box
+  if(d<-1){ var from=ringAt(-2.6); x=from.x; y=from.y; w=smooth((d+2.6)/0.6); // waits just above the box
     sx=sy=1.2; tilt=-13;
     p=clamp((d+1.25)/0.25); sx*=1+0.2*p; sy*=1-0.25*p; y+=3*p; }               // crouch
-  else if(d<0){ p=d+1; var f=ringAt(-2.2); air=Math.sin(Math.PI*p);           // jump up and into the box
+  else if(d<0){ p=d+1; var f=ringAt(-2.6); air=Math.sin(Math.PI*p);           // jump up and into the box
     x=mix(f.x,233,p); y=mix(f.y,200,p)-46*4*p*(1-p);
     sx=mix(1.2,1.55,p)*(1-0.12*air); sy=mix(1.2,1.55,p)*(1+0.18*air);
     tilt=mix(-13,0,p); hide=smooth((p-0.6)/0.4); }
   else if(d<1){ hide=1; tilt=0;
     if(d<0.4){ p=Math.sin(Math.PI*d/0.4); sx*=1+0.22*p; sy*=1-0.28*p; y+=5*p; }   // landing in the box
     if(d>0.82){ p=(d-0.82)/0.18; sx*=1+0.2*p; sy*=1-0.25*p; y+=5*p; } }           // crouch
-  else if(d<1.9){ p=(d-1)/0.9; var to=ringAt(d); air=Math.sin(Math.PI*p);     // jump out, land on own place
-    var arc=4*p*(1-p); x=mix(233,to.x,p)-44*arc; y=mix(200,to.y,p)-48*arc;
-    sx=mix(1.55,1,p)*(1-0.12*air); sy=mix(1.55,1,p)*(1+0.18*air);
-    tilt=th*p-18*air; hide=1-smooth(p/0.4); }
+  else if(d<2.6){ p=(d-1)/1.6; var to=ringAt(d);                              // jump out, keep clear of the box, land on own place
+    var q=p<0.45?p/0.45:(p-0.45)/0.55;
+    var P=p<0.45?[[233,200],[233,142],[210,150],[187,176]]:[[187,176],[176,204],[196,240],[to.x,to.y]];
+    var c=[Math.pow(1-q,3),3*q*(1-q)*(1-q),3*q*q*(1-q),q*q*q];
+    x=c[0]*P[0][0]+c[1]*P[1][0]+c[2]*P[2][0]+c[3]*P[3][0];
+    y=c[0]*P[0][1]+c[1]*P[1][1]+c[2]*P[2][1]+c[3]*P[3][1];
+    air=Math.sin(Math.PI*clamp(p/0.45));
+    var size=p<0.45?mix(1.55,1.1,smooth(q)):mix(1.1,1,q);
+    sx=size*(1-0.1*air); sy=size*(1+0.12*air);
+    tilt=th*smooth(p)-16*Math.sin(Math.PI*p); hide=1-smooth((p-0.12)/0.25); }
   else{ var at=ringAt(d); x=at.x; y=at.y;                                      // small bounce on landing
-    p=clamp((d-1.9)/0.35); var hit=Math.sin(Math.PI*p); sx=1+0.3*hit; sy=1-0.3*hit;
-    w=1-smooth((d-2.1)/0.5); }
+    p=clamp((d-2.6)/0.35); var hit=Math.sin(Math.PI*p); sx=1+0.3*hit; sy=1-0.3*hit;
+    w=1-smooth((d-2.8)/0.5); }
   var col=d<1?[56,189,248]:[251,191,36];
   var rest=ringAt(d), px=mix(rest.x,x,d<-1?w:1), py=mix(rest.y,y,d<-1?w:1);
   if(d<-1) tilt=mix(th,tilt,w);
   node.setAttribute('transform','rotate('+(-th)+' '+CX+' '+CY+') translate('+px+' '+py+') rotate('+tilt+') scale('+(d<-1?mix(1,sx,w):sx)+' '+(d<-1?mix(1,sy,w):sy)+') translate('+(-(CX+R))+' '+(-CY)+')');
   node.style.fill='rgb('+col.map(function(c,i){return Math.round(mix([236,238,242][i],c,w))}).join(',')+')';
   node.style.opacity=Math.max(+node.style.opacity,w).toFixed(2);
+  // the box outline opens where the number passes through, so they never touch
+  if(d>-0.5&&d<1.6&&y>160&&x>195){ var h=$('hole');
+    h.setAttribute('cx',x); h.setAttribute('cy',y); h.setAttribute('rx',11*sx+3); h.setAttribute('ry',7*sy+3); }
   return hide;
 }
 
@@ -79,6 +88,7 @@ function frame(){
   var a=sf;
   dial.setAttribute('transform','rotate('+(6*(totalCycles*60+a))+' '+CX+' '+CY+')');
   var held=0; // how much the 5-second number occupies the box
+  $('hole').setAttribute('rx',0);
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-a+90)%60)-30)*6;
     var o=smooth(Math.max(0,1-dist/120));
