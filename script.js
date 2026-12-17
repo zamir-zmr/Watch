@@ -49,13 +49,22 @@ function frame(){
 }
 requestAnimationFrame(frame);
 
-// Battery (where supported)
+// Battery (where supported) - fill + color follow level
 if(navigator.getBattery){
   navigator.getBattery().then(function(b){
-    var box=$('batt'), txt=$('battText');
+    var box=$('batt'), txt=$('battText'), fill=$('bfill'), bolt=$('bolt');
     box.style.display='';
-    function u(){ txt.textContent=Math.round(b.level*100)+'%'; }
-    u(); b.addEventListener('levelchange',u);
+    function u(){
+      var p=Math.round(b.level*100);
+      var col='hsl('+Math.round(p*1.2)+',85%,55%)'; // 0% red -> 50% yellow -> 100% green
+      fill.setAttribute('width',Math.max(2,32*b.level).toFixed(1));
+      fill.style.fill=col; txt.style.fill=col;
+      txt.textContent=p+'%';
+      bolt.style.display=b.charging?'':'none';
+      box.classList.toggle('charging',b.charging);
+    }
+    u();
+    ['levelchange','chargingchange'].forEach(function(ev){b.addEventListener(ev,u)});
   }).catch(function(){});
 }
 

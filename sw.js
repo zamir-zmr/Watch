@@ -1,4 +1,4 @@
-const CACHE='watch-v1';
+const CACHE='watch-v2';
 const FILES=['./','./index.html','./style.css','./script.js','./manifest.json',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 self.addEventListener('install',e=>{
