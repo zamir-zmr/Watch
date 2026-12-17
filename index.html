@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch</title>
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <svg id="clock" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clock">
+    <g id="dial"></g>
+    <rect id="pill" x="92" y="183" width="56" height="34" rx="17"/>
+    <text id="sec" x="120" y="200" class="sec">00</text>
+    <text id="hour" x="86" y="214" class="hour">12</text>
+    <text id="ampm" x="86" y="238" class="ampm">AM</text>
+    <text id="date" x="196" y="196" class="date">01 JAN 2026</text>
+    <text id="day" x="196" y="214" class="date">THURSDAY</text>
+    <g id="batt" class="batt" style="display:none">
+      <rect x="176" y="366" width="9" height="14" rx="2"/>
+      <text id="battText" x="192" y="377">100%</text>
+    </g>
+  </svg>
+</main>
+
+<div id="install" hidden>
+  <span id="installMsg">Install Watch for offline use</span>
+  <button id="installBtn">Install</button>
+  <button id="installClose" aria-label="Close">✕</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
