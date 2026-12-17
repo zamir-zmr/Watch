@@ -27,31 +27,27 @@ var hmEl=$('hm'),ampmEl=$('ampm'),secEl=$('sec'),dateEl=$('date'),dayEl=$('day')
 var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 var DAY=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 var last={};
-var SLIDE=0.9; // seconds the slide takes
-function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
 function smooth(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
 function set(node,key,val){ if(last[key]!==val){ last[key]=val; node.textContent=val; } }
 function pad(n){return n<10?'0'+n:''+n}
 
-var totalCycles=0, prevB=null, prevSec=null, pillEl=$('pill');
+var totalCycles=0, prevSf=null, prevSec=null, pillEl=$('pill');
 
 function frame(){
   var d=new Date(), s=d.getSeconds(), sf=s+d.getMilliseconds()/1000;
-  // Dial holds still, then slides clockwise and lands exactly on every 5th second
-  var t=(sf+SLIDE)%60, b=Math.floor(t/5)*5;
-  var a=b-5+5*ease(Math.min(1,(t-b)/SLIDE));
-  if(prevB!==null && b<prevB) totalCycles++; // 55 -> 00: keep the angle increasing
-  prevB=b;
-  var deg=6*(totalCycles*60+a);
-  dial.setAttribute('transform','rotate('+deg+' '+CX+' '+CY+')');
+  // Smooth continuous clockwise sweep; tick N sits on the marker exactly at second N
+  if(prevSf!==null && sf<prevSf-30) totalCycles++; // 59 -> 00: keep the angle increasing
+  prevSf=sf;
+  var a=sf;
+  dial.setAttribute('transform','rotate('+(6*(totalCycles*60+a))+' '+CX+' '+CY+')');
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-a+90)%60)-30)*6;
     var o=smooth(Math.max(0,1-dist/140));
     if(dist<14) o=1; // full opacity while passing under the transparent pill
     var it=items[k].els;
     for(var i=0;i<it.length;i++) it[i].style.opacity=o.toFixed(2);
-    // resting exactly under the pill: hide the label so it doesn't mix with the live seconds
-    if(dist<0.5 && it[1]) it[1].style.opacity=0;
+    // dim the label while it is behind the live seconds so both stay readable
+    if(dist<8 && it[1]) it[1].style.opacity=0.2;
   }
   set(secEl,'sec',pad(s));
   if(s!==prevSec){ // cyan hook on 00, 05 ... 55; normal again on the next second
@@ -59,6 +55,7 @@ function frame(){
     var hook=s%5===0;
     secEl.classList.toggle('hook',hook);
     pillEl.classList.toggle('hook',hook);
+    $('ripple').classList.toggle('hook',hook);
   }
   var h=d.getHours();
   set(hmEl,'hm',(h%12||12)+':'+pad(d.getMinutes()));
