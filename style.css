@@ -10,19 +10,6 @@ main{height:100%;display:flex;align-items:center;justify-content:flex-end;
 .sec{font-size:22px;font-weight:500;text-anchor:middle;dominant-baseline:central;fill:var(--fg)}
 #pill{fill:var(--pill-bg);stroke:var(--fg);stroke-width:1.5}
 #sec{paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}
-#pill,#sec,.fx{transform-origin:233px 200px}
-.fx{fill:none;stroke:var(--hook);stroke-width:2;opacity:0;pointer-events:none}
-#pill.hook{animation:hook .95s cubic-bezier(.3,.7,.3,1)}
-#sec.hook{fill:var(--hook);stroke:none;animation:flip .95s cubic-bezier(.3,.7,.3,1);filter:drop-shadow(0 0 5px var(--hook))}
-#ripple.hook{animation:ripple .9s ease-out}
-#ripple2.hook{animation:ripple .75s .18s ease-out}
-#comet.hook{stroke:#e0f7ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:22 78;
-  filter:drop-shadow(0 0 4px var(--hook));animation:comet .95s ease-in-out}
-@keyframes hook{0%{stroke:var(--fg)}20%{transform:scale(1.22);stroke:var(--hook);stroke-width:2.5;fill:rgba(56,189,248,.2)}
-  42%{transform:scale(.93)}62%{transform:scale(1.07);stroke:var(--hook)}80%{transform:scale(.98)}100%{stroke:var(--fg)}}
-@keyframes flip{0%{transform:scaleY(0)}28%{transform:scale(1.25,1.3)}48%{transform:scale(1,.9)}68%{transform:scale(1.06)}}
-@keyframes ripple{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.34,1.9);opacity:0}}
-@keyframes comet{0%{stroke-dashoffset:100;opacity:0}15%,80%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
 .date{font-size:11px;letter-spacing:2.5px;font-weight:600;fill:var(--fg);text-anchor:middle}
 .dlabel{font-size:15px;text-anchor:middle;dominant-baseline:central;fill:var(--fg)}
 .tick{stroke:var(--fg);stroke-linecap:round}

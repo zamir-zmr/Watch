@@ -31,7 +31,23 @@ function smooth(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
 function set(node,key,val){ if(last[key]!==val){ last[key]=val; node.textContent=val; } }
 function pad(n){return n<10?'0'+n:''+n}
 
-var totalCycles=0, prevSf=null, prevSec=null, pillEl=$('pill');
+var totalCycles=0, prevSf=null;
+
+// 00, 05 ... 55: the number is caught in the box, pops, holds, then is released
+function hookNumber(node,k,a){
+  var d=((a-k+30)%60+60)%60-30; // seconds since this number reached the marker
+  var w=d<0?smooth((d+0.35)/0.35):1-smooth((d-0.85)/0.45);
+  if(w<=0){
+    if(node.hasAttribute('transform')){ node.removeAttribute('transform'); node.style.fill=''; }
+    return 0;
+  }
+  var pop=d>0&&d<0.45?Math.sin(Math.PI*d/0.45):0;
+  var sc=1+0.55*w+0.25*pop, x=CX+R;
+  node.setAttribute('transform','rotate('+(-6*d*w)+' '+CX+' '+CY+') translate('+x+' '+CY+') scale('+sc+') translate('+(-x)+' '+(-CY)+')');
+  node.style.fill='rgb('+Math.round(236-180*w)+','+Math.round(238-49*w)+','+Math.round(242+6*w)+')';
+  node.style.opacity=Math.max(+node.style.opacity,w).toFixed(2);
+  return w;
+}
 
 function frame(){
   var d=new Date(), s=d.getSeconds(), sf=s+d.getMilliseconds()/1000;
@@ -40,6 +56,7 @@ function frame(){
   prevSf=sf;
   var a=sf;
   dial.setAttribute('transform','rotate('+(6*(totalCycles*60+a))+' '+CX+' '+CY+')');
+  var held=0; // how strongly a 5-second number is hooked at the marker
   for(var k=0;k<60;k++){
     var dist=Math.abs(((k-a+90)%60)-30)*6;
     var o=smooth(Math.max(0,1-dist/120));
@@ -48,15 +65,10 @@ function frame(){
     var it=items[k].els;
     for(var i=0;i<it.length;i++) it[i].style.opacity=o.toFixed(2);
     if(dist<22 && it[1]) it[1].style.opacity=(0.22+0.78*smooth((dist-4)/18)).toFixed(2);
+    if(it[1]) held=Math.max(held,hookNumber(it[1],k,a));
   }
   set(secEl,'sec',pad(s));
-  if(s!==prevSec){ // cyan hook on 00, 05 ... 55; normal again on the next second
-    prevSec=s;
-    var hook=s%5===0;
-    secEl.classList.toggle('hook',hook);
-    pillEl.classList.toggle('hook',hook);
-    ['ripple','ripple2','comet'].forEach(function(id){ $(id).classList.toggle('hook',hook); });
-  }
+  secEl.style.opacity=Math.max(0,1-held*1.6).toFixed(2); // make room for the hooked number
   var h=d.getHours();
   set(hmEl,'hm',(h%12||12)+':'+pad(d.getMinutes()));
   set(ampmEl,'ap',h<12?'AM':'PM');
