@@ -116,6 +116,58 @@ function fit(){
 }
 setTimeout(fit,100); setInterval(fit,5000);
 
+// Charging effect: fire at the cable port (bottom centre) and energy flowing up into the battery icon
+var power=(function(){
+  var cv=$('power'), cx=cv.getContext('2d'), W=0, H=0, dpr=1, on=false, parts=[], last=[], arrive=0, tPrev=0, boEl=null;
+  function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; }
+  size(); window.addEventListener('resize',size);
+  function bez(t,P){ var u=1-t, a=u*u*u, b=3*u*u*t, c=3*u*t*t, d=t*t*t;
+    return {x:a*P[0]+b*P[2]+c*P[4]+d*P[6], y:a*P[1]+b*P[3]+c*P[5]+d*P[7]}; }
+  function glow(x,y,r,col,al){ var g=cx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,col.replace('A',al)); g.addColorStop(1,col.replace('A',0));
+    cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,r,0,6.2832); cx.fill(); }
+  function loop(ts){
+    if(!on){ cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height); return; }
+    var dt=Math.min(0.05,(ts-(tPrev||ts))/1000), T=ts/1000; tPrev=ts;
+    cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+    boEl=boEl||document.querySelector('#batt .bo'); var r=boEl.getBoundingClientRect();
+    if(!r.width){ requestAnimationFrame(loop); return; }
+    var sx=W/2, sy=H+4, ex=r.left+r.width/2, ey=r.bottom+4, dy=sy-ey;
+    var P=[sx,sy, sx,sy-dy*0.5, ex,ey+dy*0.4, ex,ey];
+    cx.globalCompositeOperation='lighter'; cx.lineCap='round';
+    // cable line + flowing dashes
+    cx.beginPath(); cx.moveTo(P[0],P[1]); cx.bezierCurveTo(P[2],P[3],P[4],P[5],P[6],P[7]);
+    cx.strokeStyle='rgba(255,170,60,.12)'; cx.lineWidth=5; cx.stroke();
+    cx.setLineDash([3,12]); cx.lineDashOffset=-T*60; cx.strokeStyle='rgba(255,210,90,.55)'; cx.lineWidth=1.5; cx.stroke(); cx.setLineDash([]);
+    // port: heat glow, rising ripples
+    glow(sx,sy,70+8*Math.sin(T*9),'rgba(255,120,30,A)',0.45);
+    for(var q=0;q<2;q++){ var ph=(T/1.5+q*0.5)%1;
+      cx.beginPath(); cx.ellipse(sx,sy-6-ph*30,18+64*ph,7+20*ph,0,Math.PI,6.2832);
+      cx.strokeStyle='rgba(255,150,50,'+((1-ph)*0.4).toFixed(2)+')'; cx.lineWidth=2; cx.stroke(); }
+    // fire at the port
+    for(var k=0;k<3;k++) parts.push({x:sx+(Math.random()-.5)*30,y:sy,vx:(Math.random()-.5)*45,vy:-(70+Math.random()*110),l:0,m:0.5+Math.random()*0.6,s:5+Math.random()*8,f:1});
+    // energy packets travelling to the battery
+    for(var i=0;i<6;i++){
+      var t=(T/2.6+i/6)%1; if(t<(last[i]||0)){ arrive=1; for(var b=0;b<9;b++){ var an=Math.random()*6.283, sp=40+Math.random()*90;
+        parts.push({x:ex,y:ey-3,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-20,l:0,m:0.35+Math.random()*0.35,s:2+Math.random()*3,f:0}); } }
+      last[i]=t;
+      for(var j=0;j<14;j++){ var tt=t-j*0.011; if(tt<0) break; var p=bez(tt,P), a=(1-j/14)*(0.4+0.6*t);
+        glow(p.x,p.y,(7-j*0.35)*(0.8+0.5*t),'hsla('+Math.round(28+100*tt)+',100%,60%,A)',a); }
+    }
+    // sparks / flames
+    for(var n=parts.length-1;n>=0;n--){ var s=parts[n]; s.l+=dt/s.m; if(s.l>=1){ parts.splice(n,1); continue; }
+      s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.f){ s.vx*=0.98; s.vy*=0.99; }
+      var hue=s.f?Math.round(48-40*s.l):Math.round(110-30*s.l);
+      glow(s.x,s.y,s.s*(1-s.l*0.6)*(s.f?1.5:1.2),'hsla('+hue+',100%,'+(s.f?58:62)+'%,A)',(1-s.l)*(s.f?0.7:0.9)); }
+    if(parts.length>220) parts.splice(0,parts.length-220);
+    // battery receives power
+    arrive=Math.max(0,arrive-dt*1.6);
+    glow(r.left+r.width/2,r.top+r.height/2,46,'rgba(80,255,140,A)',arrive*0.5+0.08*(0.5+0.5*Math.sin(T*6)));
+    cx.globalCompositeOperation='source-over';
+    requestAnimationFrame(loop);
+  }
+  return { set:function(v){ if(v&&!on){ on=true; tPrev=0; requestAnimationFrame(loop); } else if(!v){ on=false; parts=[]; } } };
+})();
+
 // Battery: fill width + color follow level; charging detected live
 if(navigator.getBattery){
   navigator.getBattery().then(function(b){
@@ -130,6 +182,7 @@ if(navigator.getBattery){
       bolt.style.display=b.charging?'':'none';
       chg.style.display=b.charging?'':'none';
       box.classList.toggle('charging',b.charging);
+      power.set(b.charging);
     }
     u();
     ['levelchange','chargingchange'].forEach(function(ev){b.addEventListener(ev,u)});
