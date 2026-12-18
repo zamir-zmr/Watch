@@ -58,14 +58,12 @@ function hookNumber(node,k,a){
   else if(d<0.7){ p=(d-0.55)/0.15; var o=1-(1-p)*(1-p);                        // spring up
     y=mix(200,190,o); air=Math.sin(Math.PI*p);
     sx=1.55*(1-0.1*air); sy=1.55*(1+0.14*air); tilt=0; hide=1; }
-  else if(d<1){ p=(d-0.7)/0.3;                                                  // dive out before the next second
-    x=mix(233,ringAt(2.6).x,smooth(p)); y=mix(190,236,p*p); air=Math.sin(Math.PI*p);
-    var size=mix(1.55,1,smooth(p)); sx=size*(1-0.12*air); sy=size*(1+0.2*air);
-    tilt=6*smooth(p); hide=1-smooth((d-0.92)/0.08); }
-  else{ var at=ringAt(d); p=smooth((d-1.6)/1);                                  // wait below the box, settle on own place
-    x=mix(ringAt(2.6).x,at.x,p); y=mix(236,at.y,p);
-    var hit=Math.sin(Math.PI*clamp((d-1)/0.3)); sx=1+0.3*hit; sy=1-0.3*hit;
-    tilt=mix(6,th,p); w=1-smooth((d-2.7)/0.5); }
+  else if(d<1.95){ p=(d-0.7)/1.25; var at2=ringAt(d), e=smooth(p);               // jump out of the box and land on its own place
+    x=mix(233,at2.x,e); y=mix(190,at2.y,e)-52*4*p*(1-p); air=Math.sin(Math.PI*p);
+    var size=mix(1.55,1,e); sx=size*(1-0.12*air); sy=size*(1+0.2*air);
+    tilt=mix(0,th,e); hide=1-smooth((d-0.75)/0.2); }
+  else{ var at=ringAt(d); x=at.x; y=at.y; tilt=th; var hit=Math.sin(Math.PI*clamp((d-1.95)/0.4)); // landing squash
+    sx=1+0.3*hit; sy=1-0.3*hit; w=1-smooth((d-2.7)/0.5); }
   var col=d<0.55?[56,189,248]:[251,191,36];
   var rest=ringAt(d), px=mix(rest.x,x,d<-1?w:1), py=mix(rest.y,y,d<-1?w:1);
   if(d<-1) tilt=mix(th,tilt,w);
