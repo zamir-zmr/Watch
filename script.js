@@ -59,7 +59,7 @@ function hookNumber(node,k,a){
     y=mix(200,190,o); air=Math.sin(Math.PI*p);
     sx=1.55*(1-0.1*air); sy=1.55*(1+0.14*air); tilt=0; hide=1; }
   else if(d<1.95){ p=(d-0.7)/1.25; var at2=ringAt(d), e=smooth(p);               // jump out of the box and land on its own place
-    x=mix(233,at2.x,e); y=mix(190,at2.y,e)-52*4*p*(1-p); air=Math.sin(Math.PI*p);
+    x=mix(233,at2.x,e); y=mix(190,at2.y,e)+14*4*p*(1-p); air=Math.sin(Math.PI*p);
     var size=mix(1.55,1,e); sx=size*(1-0.12*air); sy=size*(1+0.2*air);
     tilt=mix(0,th,e); hide=1-smooth((d-0.75)/0.2); }
   else{ var at=ringAt(d); x=at.x; y=at.y; tilt=th; var hit=Math.sin(Math.PI*clamp((d-1.95)/0.4)); // landing squash
