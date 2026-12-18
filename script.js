@@ -23,6 +23,7 @@ for(var k=0;k<60;k++){
 }
 
 var $=function(i){return document.getElementById(i)};
+$('time').parentNode.insertBefore(dial,$('time')); // dial (jumping number) draws above the seconds
 var hmEl=$('hm'),ampmEl=$('ampm'),secEl=$('sec'),dateEl=$('date'),dayEl=$('day');
 var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 var DAY=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
