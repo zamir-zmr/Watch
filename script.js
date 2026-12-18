@@ -178,8 +178,8 @@ return [
 {n:'Tesla Coil',h:270,L:[bo({n:4,h:270,j:20,from:'b'})]},
 {n:'Thunderstorm',h:220,L:[bo({n:1,h:220,j:50,from:'t',iv:.6})]}
 ];})();
-var TAU=6.2832,R=Math.random;
-function rr(a){return a[0]+(a[1]-a[0])*R()}
+var TAU=6.2832,RND=Math.random;
+function rr(a){return a[0]+(a[1]-a[0])*RND()}
 function hs(h,l,a,s){return 'hsla('+Math.round(h)+','+(s==null?100:s)+'%,'+l+'%,'+Math.max(0,a).toFixed(3)+')'}
 function mkEngine(cv,geom){
   var cx=cv.getContext('2d'),dpr=1,W=0,H=0,on=false,req=false,held=false,fx=E[1],st={},parts=[],tPrev=0,run=false;
@@ -196,7 +196,7 @@ function mkEngine(cv,geom){
       b.x+=-dy/l*o;b.y+=dx/l*o}
     return b}
   function spawn(L,x,y,vx,vy){
-    parts.push({x:x,y:y,vx:vx,vy:vy,l:0,m:rr(L.m||[1,2]),s:rr(L.s||[2,4]),g:L.g||0,h:rr(L.h),ch:L.ch&&L.ch[Math.floor(R()*L.ch.length)],io:L.io,a:L.a||.8,sat:L.sat})}
+    parts.push({x:x,y:y,vx:vx,vy:vy,l:0,m:rr(L.m||[1,2]),s:rr(L.s||[2,4]),g:L.g||0,h:rr(L.h),ch:L.ch&&L.ch[Math.floor(RND()*L.ch.length)],io:L.io,a:L.a||.8,sat:L.sat})}
   function perim(u,G){var w=W-6,h=H-6,p=(u%1)*2*(w+h);if(p<w)return[3+p,3];p-=w;if(p<h)return[W-3,3+p];p-=h;if(p<w)return[W-3-p,H-3];p-=w;return[3,H-3-p]}
   function layer(L,li,T,dt,G){
     var k=L.k,i,j,n,p,t;
@@ -210,13 +210,13 @@ function mkEngine(cv,geom){
           if(L.ch){if(j===0)txt(L.ch[i%L.ch.length],p.x,p.y,s,h,a)}else glow(p.x,p.y,s,h,60,a)}}}
     else if(k==='em'){st[li]=(st[li]||0)+L.rt*dt;
       while(st[li]>=1){st[li]--;var x,y,vx=rr(L.vx||[0,0]),vy=rr(L.vy||[0,0]);
-        if(L.src==='p'){x=G.sx+(R()-.5)*(L.sw||30)*2;y=G.sy}else if(L.src==='b'){x=R()*W;y=H}else if(L.src==='bt'){x=R()*W;y=H+20}
-        else if(L.src==='t'){x=R()*W;y=-6}else if(L.src==='r'){x=R()*W;y=R()*H}
-        else{var q=R()*4;x=q<1?R()*W:q<2?W:q<3?R()*W:0;y=q<1?0:q<2?R()*H:q<3?H:R()*H}
+        if(L.src==='p'){x=G.sx+(RND()-.5)*(L.sw||30)*2;y=G.sy}else if(L.src==='b'){x=RND()*W;y=H}else if(L.src==='bt'){x=RND()*W;y=H+20}
+        else if(L.src==='t'){x=RND()*W;y=-6}else if(L.src==='r'){x=RND()*W;y=RND()*H}
+        else{var q=RND()*4;x=q<1?RND()*W:q<2?W:q<3?RND()*W:0;y=q<1?0:q<2?RND()*H:q<3?H:RND()*H}
         if(L.to){var m=rr(L.m);vx=(G.cx-x)/m;vy=(G.cy-y)/m;parts.push({x:x,y:y,vx:vx,vy:vy,l:0,m:m,s:rr(L.s),g:0,h:rr(L.h),io:1,a:.8})}else spawn(L,x,y,vx,vy)}}
     else if(k==='burst'){st[li]=(st[li]||0)-dt;
-      if(st[li]<=0){st[li]=L.ev;var bx=L.at==='b'?G.cx:W*(.15+.7*R()),by=L.at==='b'?G.cy:H*(.1+.4*R());
-        for(i=0;i<L.n;i++){var an=R()*TAU,sp=rr(L.sp);spawn(L,bx,by,Math.cos(an)*sp,Math.sin(an)*sp)}}}
+      if(st[li]<=0){st[li]=L.ev;var bx=L.at==='b'?G.cx:W*(.15+.7*RND()),by=L.at==='b'?G.cy:H*(.1+.4*RND());
+        for(i=0;i<L.n;i++){var an=RND()*TAU,sp=rr(L.sp);spawn(L,bx,by,Math.cos(an)*sp,Math.sin(an)*sp)}}}
     else if(k==='ring'){n=L.n||2;var bb=L.at==='b';
       for(i=0;i<n;i++){var ph=(T/1.5+i/n)%1,rd=10+(L.rm||64)*ph;cx.beginPath();
         if(bb)cx.arc(G.cx,G.cy,rd,0,TAU);else cx.ellipse(G.sx,G.sy-6-ph*30,18+rd,7+20*ph,0,Math.PI,TAU);
@@ -224,9 +224,9 @@ function mkEngine(cv,geom){
     else if(k==='bolt'){var s=st[li]=st[li]||{t:-9};
       if(T-s.t>(L.iv||.07)){s.t=T;s.b=[];
         for(i=0;i<L.n;i++){var ax=G.sx,ay=G.sy,zx=G.ex,zy=G.ey;
-          if(L.from==='b'){ax=G.cx;ay=G.cy;var an2=R()*TAU;zx=ax+Math.cos(an2)*130;zy=ay+Math.sin(an2)*130}
-          else if(L.from==='t'){ax=R()*W;ay=0;zx=ax+(R()-.5)*120;zy=H*(.3+.3*R())}
-          var pts=[[ax,ay]];for(j=1;j<14;j++){var u=j/14;pts.push([ax+(zx-ax)*u+(R()-.5)*L.j,ay+(zy-ay)*u+(R()-.5)*L.j])}pts.push([zx,zy]);s.b.push(pts)}}
+          if(L.from==='b'){ax=G.cx;ay=G.cy;var an2=RND()*TAU;zx=ax+Math.cos(an2)*130;zy=ay+Math.sin(an2)*130}
+          else if(L.from==='t'){ax=RND()*W;ay=0;zx=ax+(RND()-.5)*120;zy=H*(.3+.3*RND())}
+          var pts=[[ax,ay]];for(j=1;j<14;j++){var u=j/14;pts.push([ax+(zx-ax)*u+(RND()-.5)*L.j,ay+(zy-ay)*u+(RND()-.5)*L.j])}pts.push([zx,zy]);s.b.push(pts)}}
       cx.lineJoin='round';
       s.b.forEach(function(pt){cx.beginPath();pt.forEach(function(q,m){m?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});
         cx.strokeStyle=hs(L.h,55,.25);cx.lineWidth=7;cx.stroke();cx.strokeStyle=hs(L.h,90,.95);cx.lineWidth=1.5;cx.stroke()});
