@@ -175,8 +175,12 @@ return [
 {n:'Scanner',h:170,L:[A('scan',{h:170,sp:.35})]},
 {n:'Dot Grid Wave',h:160,L:[A('grid',{h:160})]},
 {n:'Tesla Coil',h:270,L:[bo({n:4,h:270,j:20,from:'b'})]},
-{n:'Thunderstorm',h:220,L:[bo({n:1,h:220,j:50,from:'t',iv:.6})]}
-];})();
+{n:'Thunderstorm',h:220,L:[bo({n:1,h:220,j:50,from:'t',iv:.6})]},
+{n:'Battery Sweep',h:130,L:[A('bi',{m:'sweep',h:130})]},
+{n:'Battery Pulse',h:130,L:[A('bi',{m:'pulse',h:130})]},
+{n:'Battery Bubbles',h:150,L:[A('bi',{m:'bub',h:150})]},
+{n:'Battery Bars',h:130,L:[A('bi',{m:'bars',h:130})]}
+].filter(function(e,i){return !((i>=20&&i<=37)||(i>=42&&i<=52))});})();
 var TAU=6.2832,RND=Math.random;
 function rr(a){return a[0]+(a[1]-a[0])*RND()}
 function hs(h,l,a,s){return 'hsla('+Math.round(h)+','+(s==null?100:s)+'%,'+l+'%,'+Math.max(0,a).toFixed(3)+')'}
@@ -199,7 +203,13 @@ function mkEngine(cv,geom){
   function perim(u,G){var w=W-6,h=H-6,p=(u%1)*2*(w+h);if(p<w)return[3+p,3];p-=w;if(p<h)return[W-3,3+p];p-=h;if(p<w)return[W-3-p,H-3];p-=w;return[3,H-3-p]}
   function layer(L,li,T,dt,G){
     var k=L.k,i,j,n,p,t;
-    if(k==='cable'){cx.beginPath();cx.moveTo(G.P[0],G.P[1]);cx.bezierCurveTo(G.P[2],G.P[3],G.P[4],G.P[5],G.P[6],G.P[7]);
+    if(k==='bi'&&G.br){var q=G.br;cx.save();cx.beginPath();cx.rect(q.x,q.y,q.w,q.h);cx.clip();
+      if(L.m==='sweep'){var sxp=q.x-12+((T*.9)%1.4)*(q.w+24),g2=cx.createLinearGradient(sxp-10,0,sxp+10,0);g2.addColorStop(0,hs(L.h,80,0));g2.addColorStop(.5,hs(L.h,85,.85));g2.addColorStop(1,hs(L.h,80,0));cx.fillStyle=g2;cx.fillRect(sxp-10,q.y,20,q.h)}
+      else if(L.m==='pulse'){cx.fillStyle=hs(L.h,60,.12+.3*(.5+.5*Math.sin(T*4)));cx.fillRect(q.x,q.y,q.w,q.h)}
+      else if(L.m==='bub'){for(i=0;i<6;i++){var u2=(T*.6+i*.17)%1;glow(q.x+q.w*((i*.37+.1)%1),q.y+q.h*(1.1-u2*1.2),3,L.h,70,.9*Math.sin(Math.PI*u2))}}
+      else if(L.m==='bars'){var nb=5,fl=Math.floor((T*2.2)%(nb+1)),bw2=q.w/nb;for(i=0;i<fl;i++){cx.fillStyle=hs(L.h,60,.55);cx.fillRect(q.x+i*bw2+1,q.y+1,bw2-2,q.h-2)}}
+      cx.restore()}
+    else if(k==='cable'){cx.beginPath();cx.moveTo(G.P[0],G.P[1]);cx.bezierCurveTo(G.P[2],G.P[3],G.P[4],G.P[5],G.P[6],G.P[7]);
       cx.strokeStyle='rgba(255,170,60,.12)';cx.lineWidth=5;cx.stroke();cx.setLineDash([3,12]);cx.lineDashOffset=-T*60;cx.strokeStyle='rgba(255,210,90,.55)';cx.lineWidth=1.5;cx.stroke();cx.setLineDash([])}
     else if(k==='pg')glow(G.sx,G.sy,70+8*Math.sin(T*9),L.h,50,.45);
     else if(k==='flow'){n=L.n||6;var tr=L.tr||14;
@@ -265,15 +275,15 @@ function mkEngine(cv,geom){
   function upd(){var w=req&&!held;if(w&&!run){run=true;size();tPrev=0;requestAnimationFrame(loop)}else if(!w){run=false;parts=[];st={}}}
   return{set:function(v){req=v;upd()},hold:function(v){held=v;upd()},fx:function(i){fx=E[i]||E[0];parts=[];st={}}};
 }
-var saved=1;try{var sv=parseInt(localStorage.getItem('watchAnim'),10);if(sv>=0&&sv<E.length)saved=sv}catch(e){}
+var saved=1;try{var sn=localStorage.getItem('watchAnimName');for(var ei=0;ei<E.length;ei++)if(E[ei].n===sn)saved=ei}catch(e){}
 var power=mkEngine($('power'),function(W,H){
   var b=document.querySelector('#batt .bo').getBoundingClientRect();if(!b.width)return null;
-  return{sx:W/2,sy:H+4,ex:b.left+b.width/2,ey:b.bottom+4,cx:b.left+b.width/2,cy:b.top+b.height/2,lvl:curLvl}});
+  return{sx:W/2,sy:H+4,ex:b.left+b.width/2,ey:b.bottom+4,cx:b.left+b.width/2,cy:b.top+b.height/2,lvl:curLvl,br:{x:b.left+2,y:b.top+2,w:b.width-4,h:b.height-4}}});
 power.fx(saved);
 
 // ===== Settings screen =====
 var setEl=$('settings'),list=$('alist'),sel=saved,pvOpen=false;
-var pv=mkEngine($('pvcv'),function(W,H){var x=W*.2,y=H*.2;return{pv:1,sx:W/2,sy:H+4,ex:x,ey:y+12,cx:x,cy:y,lvl:.56}});
+var pv=mkEngine($('pvcv'),function(W,H){var x=W*.2,y=H*.2;return{pv:1,sx:W/2,sy:H+4,ex:x,ey:y+12,cx:x,cy:y,lvl:.56,br:{x:x-16,y:y-6,w:32,h:12}}});
 pv.fx(sel);
 E.forEach(function(e,i){var b=document.createElement('button');b.className='chip';b.textContent=(i<10?'0':'')+i+'  '+e.n;
   b.onclick=function(){sel=i;pv.fx(i);mark()};list.appendChild(b)});
@@ -284,7 +294,7 @@ function hideSet(){if(!pvOpen)return;pvOpen=false;setEl.hidden=true;pv.set(false
 function closeSet(){if(!pvOpen)return;if(history.state&&history.state.watchSettings)history.back();else hideSet()}
 window.addEventListener('popstate',hideSet);
 $('gear').onclick=openSet;$('sback').onclick=closeSet;
-$('ssave').onclick=function(){saved=sel;try{localStorage.setItem('watchAnim',String(sel))}catch(e){}power.fx(saved);closeSet()};
+$('ssave').onclick=function(){saved=sel;try{localStorage.setItem('watchAnimName',E[sel].n)}catch(e){}power.fx(saved);closeSet()};
 mark();
 
 // Battery: fill width + color follow level; charging detected live
