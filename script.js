@@ -175,12 +175,12 @@ return [
 {n:'Scanner',h:170,L:[A('scan',{h:170,sp:.35})]},
 {n:'Dot Grid Wave',h:160,L:[A('grid',{h:160})]},
 {n:'Tesla Coil',h:270,L:[bo({n:4,h:270,j:20,from:'b'})]},
-{n:'Thunderstorm',h:220,L:[bo({n:1,h:220,j:50,from:'t',iv:.6})]},
-{n:'Battery Sweep',h:130,L:[A('bi',{m:'sweep',h:130})]},
-{n:'Battery Pulse',h:130,L:[A('bi',{m:'pulse',h:130})]},
-{n:'Battery Bubbles',h:150,L:[A('bi',{m:'bub',h:150})]},
-{n:'Battery Bars',h:130,L:[A('bi',{m:'bars',h:130})]}
-].filter(function(e,i){return !((i>=20&&i<=37)||(i>=42&&i<=52))});})();
+{n:'Thunderstorm',h:220,L:[bo({n:1,h:220,j:50,from:'t',iv:.6})]}
+].filter(function(e,i){return !((i>=20&&i<=37)||(i>=42&&i<=52))}).concat((function(){
+  var P=[['bez','Curve'],['line','Straight'],['sine','Wave'],['zig','Zigzag'],['spiral','Spiral']],M=[['sweep','Sweep'],['pulse','Pulse'],['bub','Bubbles'],['bars','Bars'],['stripe','Stripes'],['spark','Sparks']],o=[],c=0;
+  P.forEach(function(p){M.forEach(function(m){var h=(c*47+90)%360;c++;
+    o.push({n:'Cable '+p[1]+' + Battery '+m[1],h:h,L:(p[0]==='bez'?[C]:[]).concat([f({p:p[0],n:8,tr:10,s:5,h:[h,h+40]}),A('bi',{m:m[0],h:h})])})})});
+  return o;})());})();
 var TAU=6.2832,RND=Math.random;
 function rr(a){return a[0]+(a[1]-a[0])*RND()}
 function hs(h,l,a,s){return 'hsla('+Math.round(h)+','+(s==null?100:s)+'%,'+l+'%,'+Math.max(0,a).toFixed(3)+')'}
@@ -207,6 +207,8 @@ function mkEngine(cv,geom){
       if(L.m==='sweep'){var sxp=q.x-12+((T*.9)%1.4)*(q.w+24),g2=cx.createLinearGradient(sxp-10,0,sxp+10,0);g2.addColorStop(0,hs(L.h,80,0));g2.addColorStop(.5,hs(L.h,85,.85));g2.addColorStop(1,hs(L.h,80,0));cx.fillStyle=g2;cx.fillRect(sxp-10,q.y,20,q.h)}
       else if(L.m==='pulse'){cx.fillStyle=hs(L.h,60,.12+.3*(.5+.5*Math.sin(T*4)));cx.fillRect(q.x,q.y,q.w,q.h)}
       else if(L.m==='bub'){for(i=0;i<6;i++){var u2=(T*.6+i*.17)%1;glow(q.x+q.w*((i*.37+.1)%1),q.y+q.h*(1.1-u2*1.2),3,L.h,70,.9*Math.sin(Math.PI*u2))}}
+      else if(L.m==='stripe'){cx.fillStyle=hs(L.h,60,.35);for(i=-2;i<q.w/7+2;i++){var xs=q.x+i*7+((T*14)%7);cx.beginPath();cx.moveTo(xs,q.y+q.h);cx.lineTo(xs+3,q.y+q.h);cx.lineTo(xs+3+q.h,q.y);cx.lineTo(xs+q.h,q.y);cx.fill()}}
+      else if(L.m==='spark'){var fr=Math.floor(T*9);for(i=0;i<5;i++){var rx=((fr*7919+i*104729)%1000)/1000,ry=((fr*6007+i*7919)%1000)/1000;glow(q.x+q.w*rx,q.y+q.h*ry,4,L.h,75,.9)}}
       else if(L.m==='bars'){var nb=5,fl=Math.floor((T*2.2)%(nb+1)),bw2=q.w/nb;for(i=0;i<fl;i++){cx.fillStyle=hs(L.h,60,.55);cx.fillRect(q.x+i*bw2+1,q.y+1,bw2-2,q.h-2)}}
       cx.restore()}
     else if(k==='cable'){cx.beginPath();cx.moveTo(G.P[0],G.P[1]);cx.bezierCurveTo(G.P[2],G.P[3],G.P[4],G.P[5],G.P[6],G.P[7]);
