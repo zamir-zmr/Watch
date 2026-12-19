@@ -179,7 +179,7 @@ return [
 ].filter(function(e,i){return !((i>=20&&i<=37)||(i>=42&&i<=52))}).concat((function(){
   var P=[['bez','Curve'],['line','Straight'],['sine','Wave'],['zig','Zigzag'],['spiral','Spiral']],M=[['sweep','Sweep'],['pulse','Pulse'],['bub','Bubbles'],['bars','Bars'],['stripe','Stripes'],['spark','Sparks']],o=[],c=0;
   P.forEach(function(p){M.forEach(function(m){var h=(c*47+90)%360;c++;
-    o.push({n:'Cable '+p[1]+' + Battery '+m[1],h:h,L:(p[0]==='bez'?[C]:[]).concat([f({p:p[0],n:8,tr:10,s:5,h:[h,h+40]}),A('bi',{m:m[0],h:h})])})})});
+    o.push({n:'Cable '+p[1]+' + Battery '+m[1],h:h,L:[C].concat([f({p:p[0],n:8,tr:10,s:5,h:[h,h+40]}),A('bi',{m:m[0],h:h})])})})});
   return o;})());})();
 var TAU=6.2832,RND=Math.random;
 function rr(a){return a[0]+(a[1]-a[0])*RND()}
@@ -191,12 +191,12 @@ function mkEngine(cv,geom){
   function glow(x,y,r,h,l,a,s){var g=cx.createRadialGradient(x,y,0,x,y,Math.max(.1,r));g.addColorStop(0,hs(h,l,a,s));g.addColorStop(1,hs(h,l,0,s));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,Math.max(.1,r),0,TAU);cx.fill()}
   function txt(c,x,y,s,h,a){cx.font=(s*2)+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=hs(h,60,a);cx.fillText(c,x,y)}
   function bez(t,P){var u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return{x:a*P[0]+b*P[2]+c*P[4]+d*P[6],y:a*P[1]+b*P[3]+c*P[5]+d*P[7]}}
+  function nrm(t,G){var t2=Math.min(1,t+.02),t1=t2-.02,p1=bez(t1,G.P),p2=bez(t2,G.P),dx=p2.x-p1.x,dy=p2.y-p1.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l}}
   function path(k,t,T,G,ph){
-    var b=(!k||k==='bez')?bez(t,G.P):{x:G.sx+(G.ex-G.sx)*t,y:G.sy+(G.ey-G.sy)*t};
-    if(k==='sine'||k==='zig'||k==='spiral'){
-      var dx=G.ex-G.sx,dy=G.ey-G.sy,l=Math.hypot(dx,dy)||1,o;
+    var b=bez(t,G.P);
+    if(k==='sine'||k==='zig'||k==='spiral'){var n=nrm(t,G),o,f=Math.min(1,(1-t)*5);
       if(k==='sine')o=Math.sin(t*18+T*3+ph)*16;else if(k==='zig')o=(Math.abs(((t*10+T)%2)-1)-.5)*40;else{o=Math.sin(t*14-T*5+ph)*26;b.z=Math.cos(t*14-T*5+ph)}
-      b.x+=-dy/l*o;b.y+=dx/l*o}
+      b.x+=n.x*o*f;b.y+=n.y*o*f}
     return b}
   function spawn(L,x,y,vx,vy){
     parts.push({x:x,y:y,vx:vx,vy:vy,l:0,m:rr(L.m||[1,2]),s:rr(L.s||[2,4]),g:L.g||0,h:rr(L.h),ch:L.ch&&L.ch[Math.floor(RND()*L.ch.length)],io:L.io,a:L.a||.8,sat:L.sat})}
@@ -219,9 +219,9 @@ function mkEngine(cv,geom){
         for(j=0;j<tr;j++){var tt=t-j*(L.gap||.011);if(tt<0)break;p=path(L.p,tt,T,G,(L.ph||0)+(L.dp||0)*i);
           var a=(1-j/tr)*(.4+.6*t),s=(L.s||7)*(1-j/tr*.5)*(p.z!=null?.7+.3*p.z:1),h=L.h[0]+(L.h[1]-L.h[0])*tt;
           if(L.ch){if(j===0)txt(L.ch[i%L.ch.length],p.x,p.y,s,h,a)}else glow(p.x,p.y,s,h,60,a)}}}
-    else if(k==='em'){st[li]=(st[li]||0)+L.rt*dt;
+    else if(k==='em'){st[li]=(st[li]||0)+Math.min(L.rt,L.src==='p'?45:L.rt)*dt;
       while(st[li]>=1){st[li]--;var x,y,vx=rr(L.vx||[0,0]),vy=rr(L.vy||[0,0]);
-        if(L.src==='p'){x=G.sx+(RND()-.5)*(L.sw||30)*2;y=G.sy}else if(L.src==='b'){x=RND()*W;y=H}else if(L.src==='bt'){x=RND()*W;y=H+20}
+        if(L.src==='p'){parts.push({road:1,l:0,m:1.4+RND(),lat:(RND()-.5)*(L.sw||20),s:rr(L.s),h:rr(L.h),ch:L.ch&&L.ch[Math.floor(RND()*L.ch.length)],a:L.a||.8,sat:L.sat,ph:RND()*6});continue}else if(L.src==='b'){x=RND()*W;y=H}else if(L.src==='bt'){x=RND()*W;y=H+20}
         else if(L.src==='t'){x=RND()*W;y=-6}else if(L.src==='r'){x=RND()*W;y=RND()*H}
         else{var q=RND()*4;x=q<1?RND()*W:q<2?W:q<3?RND()*W:0;y=q<1?0:q<2?RND()*H:q<3?H:RND()*H}
         if(L.to){var m=rr(L.m);vx=(G.cx-x)/m;vy=(G.cy-y)/m;parts.push({x:x,y:y,vx:vx,vy:vy,l:0,m:m,s:rr(L.s),g:0,h:rr(L.h),io:1,a:.8})}else spawn(L,x,y,vx,vy)}}
@@ -237,7 +237,7 @@ function mkEngine(cv,geom){
         for(i=0;i<L.n;i++){var ax=G.sx,ay=G.sy,zx=G.ex,zy=G.ey;
           if(L.from==='b'){ax=G.cx;ay=G.cy;var an2=RND()*TAU;zx=ax+Math.cos(an2)*130;zy=ay+Math.sin(an2)*130}
           else if(L.from==='t'){ax=RND()*W;ay=0;zx=ax+(RND()-.5)*120;zy=H*(.3+.3*RND())}
-          var pts=[[ax,ay]];for(j=1;j<14;j++){var u=j/14;pts.push([ax+(zx-ax)*u+(RND()-.5)*L.j,ay+(zy-ay)*u+(RND()-.5)*L.j])}pts.push([zx,zy]);s.b.push(pts)}}
+          var pts=[[ax,ay]];for(j=1;j<14;j++){var u=j/14;if(!L.from){var bq=bez(u,G.P),nq=nrm(u,G),jj=(RND()-.5)*L.j*Math.min(1,(1-u)*4);pts.push([bq.x+nq.x*jj,bq.y+nq.y*jj])}else pts.push([ax+(zx-ax)*u+(RND()-.5)*L.j,ay+(zy-ay)*u+(RND()-.5)*L.j])}pts.push([zx,zy]);s.b.push(pts)}}
       cx.lineJoin='round';
       s.b.forEach(function(pt){cx.beginPath();pt.forEach(function(q,m){m?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});
         cx.strokeStyle=hs(L.h,55,.25);cx.lineWidth=7;cx.stroke();cx.strokeStyle=hs(L.h,90,.95);cx.lineWidth=1.5;cx.stroke()});
@@ -269,6 +269,7 @@ function mkEngine(cv,geom){
     if(fx&&fx.L.length){glow(G.cx,G.cy,46,fx.h||130,55,.1+.06*Math.sin(T*6));
       for(var li=0;li<fx.L.length;li++)layer(fx.L[li],li,T,dt,G);
       for(var n=parts.length-1;n>=0;n--){var s=parts[n];s.l+=dt/s.m;if(s.l>=1){parts.splice(n,1);continue}
+        if(s.road){var rb=bez(s.l,G.P),rn=nrm(s.l,G),rl=s.lat*Math.min(1,(1-s.l)*4)*(.6+.4*Math.sin(T*4+s.ph));var ra=Math.sin(Math.PI*s.l)*s.a,rx=rb.x+rn.x*rl,ry=rb.y+rn.y*rl;if(s.ch)txt(s.ch,rx,ry,s.s,s.h,ra);else glow(rx,ry,s.s*1.2,s.h,60,ra,s.sat);continue}
         s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=s.g*dt;var al=(s.io?Math.sin(Math.PI*s.l):1-s.l)*s.a;
         if(s.ch)txt(s.ch,s.x,s.y,s.s,s.h,al);else glow(s.x,s.y,s.s*(1-s.l*.5)*1.3,s.h,60,al,s.sat)}
       if(parts.length>260)parts.splice(0,parts.length-260)}
